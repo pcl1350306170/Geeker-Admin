@@ -174,6 +174,15 @@ const edgeTypeFilter = ref<RelationCategory[]>(["FAMILY"]);
 const expandedGroups = ref<Set<string>>(new Set());
 const GROUP_THRESHOLD = 5;
 const colorPalette = ["#3370ff", "#00b42a", "#ff7d00", "#f53f3f", "#722ed1", "#13c2c2", "#eb2f96", "#faad14", "#8c8c8c"];
+// 成员关系图按性别着色：女性暖色、男性冷色；同色内按 variant（角色类目下标）取深浅，保留一定区分度
+const warmPalette = ["#f53f3f", "#ff7d00", "#eb2f96", "#faad14", "#f77234"];
+const coldPalette = ["#3370ff", "#00b42a", "#13c2c2", "#722ed1", "#2f54eb"];
+const genderNodeColor = (gender?: string, variant = 0): string | undefined => {
+  const key = (gender || "").trim().toUpperCase();
+  if (key === "F" || key === "女" || key === "FEMALE") return warmPalette[variant % warmPalette.length];
+  if (key === "M" || key === "男" || key === "MALE") return coldPalette[variant % coldPalette.length];
+  return undefined;
+};
 
 const emptyText = computed(() => {
   if (scope.value === "families") return "暂无家族数据，请先创建家族";
@@ -532,7 +541,9 @@ const buildOption = (): echarts.EChartsOption => {
             x: p?.[0],
             y: p?.[1],
             itemStyle: {
-              color: isGroup ? "#8a919f" : colorPalette[categoryIndex % colorPalette.length],
+              color: isGroup
+                ? "#8a919f"
+                : (genderNodeColor(n.gender, categoryIndex) ?? colorPalette[categoryIndex % colorPalette.length]),
               borderColor: isHead ? "#f53f3f" : isGroup ? "#c9cdd4" : "#fff",
               borderWidth: isHead ? 3 : isGroup ? 2 : 1,
               borderType: isGroup ? "dashed" : "solid"

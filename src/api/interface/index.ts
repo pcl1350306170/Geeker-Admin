@@ -626,6 +626,7 @@ export namespace NovelRelation {
     isHead: number;
     sub: string;
     generation?: string;
+    gender?: string;
   }
   // 图谱边
   export interface GraphEdge {
