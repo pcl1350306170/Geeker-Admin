@@ -59,6 +59,7 @@
           <div class="member-panel__head">
             <span class="member-panel__name">{{ selectedMember.name }}</span>
             <div class="member-panel__actions">
+              <el-button link type="primary" size="small" :icon="Edit" @click="openMemberEdit">编辑</el-button>
               <el-button link type="primary" size="small" :icon="Plus" @click="openRelationCreate">添加</el-button>
               <span class="member-panel__close" @click="closePanel">×</span>
             </div>
@@ -89,6 +90,15 @@
         :novel-id="selectedNovelId"
         @saved="loadMemberGraph"
       />
+
+      <!-- 编辑人物信息弹窗（复用成员模块） -->
+      <MemberEditDialog
+        v-if="selectedMember"
+        v-model:visible="memberEditVisible"
+        :member-id="getMemberNumId(selectedMember.id)"
+        :novel-id="selectedNovelId"
+        @saved="loadMemberGraph"
+      />
     </div>
   </div>
 </template>
@@ -96,7 +106,7 @@
 <script setup lang="ts" name="novelGraphIndex">
 import * as echarts from "echarts";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { Plus } from "@element-plus/icons-vue";
+import { Edit, Plus } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 import { getFamilyListApi } from "@/api/modules/novelFamily";
@@ -106,6 +116,7 @@ import { Novel, NovelFamily, NovelRelation } from "@/api/interface";
 import { getDictLabel, useDict } from "@/hooks/useDict";
 import { useGlobalStore } from "@/stores/modules/global";
 import AddRelationDialog from "@/views/novelFamily/member/AddRelationDialog.vue";
+import MemberEditDialog from "@/views/novelFamily/member/EditDialog.vue";
 
 const {
   novel_family_type: familyTypeDict,
@@ -128,6 +139,7 @@ const selectedFamilyId = ref<number>();
 const chartRef = ref<HTMLDivElement>();
 const selectedMember = ref<NovelRelation.GraphNode>();
 const relationCreateVisible = ref(false);
+const memberEditVisible = ref(false);
 
 let chartInstance: echarts.ECharts | null = null;
 
@@ -423,6 +435,10 @@ const closePanel = () => {
 
 const openRelationCreate = () => {
   relationCreateVisible.value = true;
+};
+
+const openMemberEdit = () => {
+  memberEditVisible.value = true;
 };
 
 const handleRelationDelete = (r: { relationId?: number; relationLabel: string; otherName: string }) => {

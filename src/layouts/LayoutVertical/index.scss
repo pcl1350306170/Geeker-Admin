@@ -22,7 +22,8 @@
         box-sizing: border-box;
         height: 55px;
         .logo-img {
-          width: 28px;
+          width: auto;
+          height: 28px;
           object-fit: contain;
         }
         .logo-text {

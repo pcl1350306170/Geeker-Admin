@@ -20,7 +20,8 @@
         width: 210px;
         margin-right: 16px;
         .logo-img {
-          width: 28px;
+          width: auto;
+          height: 28px;
           object-fit: contain;
         }
         .logo-text {

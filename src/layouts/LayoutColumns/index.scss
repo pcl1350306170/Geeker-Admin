@@ -13,7 +13,8 @@
       box-sizing: border-box;
       height: 55px;
       .logo-img {
-        width: 32px;
+        width: auto;
+        height: 32px;
         object-fit: contain;
       }
     }
