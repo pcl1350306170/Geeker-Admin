@@ -3,7 +3,7 @@ import { ElMessage } from "element-plus";
 
 import { ResultData } from "@/api/interface";
 import { showFullScreenLoading, tryHideFullScreenLoading } from "@/components/Loading/fullScreen";
-import { LOGIN_URL } from "@/config";
+import { AUTO_LOGIN_ENABLED, LOGIN_URL } from "@/config";
 import { ResultEnum } from "@/enums/httpEnum";
 import router from "@/routers";
 import { useUserStore } from "@/stores/modules/user";
@@ -26,6 +26,45 @@ const config = {
 };
 
 const axiosCanceler = new AxiosCanceler();
+
+// 免登录模式自动续期的防抖标记（避免 token 持续失效时无限刷新）
+const RENEW_FLAG_KEY = "geeker-auto-login-renew";
+let renewingToken = false;
+
+/**
+ * @description 登录失效统一处理
+ * 免登录模式：清空 token 后自动静默重新登录并刷新页面；普通模式：跳转登录页
+ */
+const handleAuthExpired = (bizMsg?: string) => {
+  const userStore = useUserStore();
+  userStore.setToken("");
+
+  if (!AUTO_LOGIN_ENABLED) {
+    router.replace(LOGIN_URL);
+    ElMessage.error(bizMsg || "登录失效！请您重新登录");
+    return;
+  }
+
+  // 多个接口同时失效、或续期后仍然失效时，只执行一次并自动回落登录页
+  const lastRenew = Number(sessionStorage.getItem(RENEW_FLAG_KEY) || 0);
+  if (renewingToken || Date.now() - lastRenew < 60 * 1000) {
+    router.replace(LOGIN_URL);
+    ElMessage.error(bizMsg || "登录失效！请您重新登录");
+    return;
+  }
+
+  renewingToken = true;
+  sessionStorage.setItem(RENEW_FLAG_KEY, String(Date.now()));
+  ElMessage.warning("登录已过期，正在自动重新登录…");
+  // 动态导入避免与 autoLogin 模块产生循环依赖
+  import("@/utils/autoLogin")
+    .then(({ ensureAutoLoginToken }) => ensureAutoLoginToken(true))
+    .then(() => window.location.reload())
+    .catch(() => router.replace(LOGIN_URL))
+    .finally(() => {
+      renewingToken = false;
+    });
+};
 
 class RequestHttp {
   service: AxiosInstance;
@@ -65,14 +104,11 @@ class RequestHttp {
       (response: AxiosResponse & { config: CustomAxiosRequestConfig }) => {
         const { data, config } = response;
 
-        const userStore = useUserStore();
         axiosCanceler.removePending(config);
         if (config.loading) tryHideFullScreenLoading();
         // 登录失效
         if (data.code == ResultEnum.OVERDUE) {
-          userStore.setToken("");
-          router.replace(LOGIN_URL);
-          ElMessage.error(data.msg);
+          handleAuthExpired(data.msg);
           return Promise.reject(data);
         }
         // 全局错误信息拦截（防止下载文件的时候返回数据流，没有 code 直接报错）
@@ -93,11 +129,8 @@ class RequestHttp {
         if (response) {
           const bizMsg = (response.data as ResultData)?.msg;
           if (response.status === ResultEnum.OVERDUE) {
-            // 登录失效 / 无 token：清理本地 token 并跳转登录页
-            const userStore = useUserStore();
-            userStore.setToken("");
-            router.replace(LOGIN_URL);
-            ElMessage.error(bizMsg || "登录失效！请您重新登录");
+            // 登录失效 / 无 token：免登录模式自动续期，普通模式跳转登录页
+            handleAuthExpired(bizMsg);
           } else if (bizMsg) {
             ElMessage.error(bizMsg);
           } else {

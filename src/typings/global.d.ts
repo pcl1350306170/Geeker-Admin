@@ -56,6 +56,11 @@ declare interface ViteEnv {
   VITE_API_URL: string;
   VITE_PROXY: [string, string][];
   VITE_CODEINSPECTOR: boolean;
+  VITE_AUTO_LOGIN: string;
+  VITE_AUTO_LOGIN_USERNAME: string;
+  VITE_AUTO_LOGIN_PASSWORD: string;
+  VITE_AUTO_LOGIN_TOKEN: string;
+  VITE_BLOG_API_URL: string;
 }
 
 interface ImportMetaEnv extends ViteEnv {

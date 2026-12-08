@@ -1,11 +1,12 @@
 import { createRouter, createWebHashHistory, createWebHistory } from "vue-router";
 
-import { LOGIN_URL, ROUTER_WHITE_LIST } from "@/config";
+import { AUTO_LOGIN_ENABLED, HOME_URL, LOGIN_URL, ROUTER_WHITE_LIST } from "@/config";
 import NProgress from "@/config/nprogress";
 import { initDynamicRouter } from "@/routers/modules/dynamicRouter";
 import { errorRouter, staticRouter } from "@/routers/modules/staticRouter";
 import { useAuthStore } from "@/stores/modules/auth";
 import { useUserStore } from "@/stores/modules/user";
+import { tryAutoLogin } from "@/utils/autoLogin";
 
 const mode = import.meta.env.VITE_ROUTER_MODE;
 
@@ -53,6 +54,8 @@ router.beforeEach(async (to, from, next) => {
 
   // 3.判断是访问登陆页，有 Token 就在当前页面，没有 Token 重置路由到登陆页
   if (to.path.toLocaleLowerCase() === LOGIN_URL) {
+    // 免登录模式：不停留登录页，补齐 token 后直接进入主页
+    if (AUTO_LOGIN_ENABLED && (await tryAutoLogin())) return next({ path: HOME_URL, replace: true });
     if (userStore.token) return next(from.fullPath);
     resetRouter();
     return next();
@@ -62,7 +65,12 @@ router.beforeEach(async (to, from, next) => {
   if (ROUTER_WHITE_LIST.includes(to.path)) return next();
 
   // 5.判断是否有 Token，没有重定向到 login 页面
-  if (!userStore.token) return next({ path: LOGIN_URL, replace: true });
+  if (AUTO_LOGIN_ENABLED) {
+    // 免登录模式：token 缺失或已过期时自动静默登录，失败（如后端未启动）则回落到登录页
+    if (!(await tryAutoLogin())) return next({ path: LOGIN_URL, replace: true });
+  } else if (!userStore.token) {
+    return next({ path: LOGIN_URL, replace: true });
+  }
 
   // 6.如果没有菜单列表，就重新请求菜单列表并添加动态路由
   if (!authStore.authMenuListGet.length) {

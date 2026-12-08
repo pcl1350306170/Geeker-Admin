@@ -11,7 +11,8 @@
         <el-dropdown-item @click="openDialog('passwordRef')">
           <el-icon><Edit /></el-icon>{{ $t("header.changePassword") }}
         </el-dropdown-item>
-        <el-dropdown-item divided @click="logout">
+        <!-- 免登录模式下退出会被自动登录立即拉回，故隐藏该入口 -->
+        <el-dropdown-item v-if="!AUTO_LOGIN_ENABLED" divided @click="logout">
           <el-icon><SwitchButton /></el-icon>{{ $t("header.logout") }}
         </el-dropdown-item>
       </el-dropdown-menu>
@@ -29,7 +30,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { logoutApi } from "@/api/modules/login";
-import { LOGIN_URL } from "@/config";
+import { AUTO_LOGIN_ENABLED, LOGIN_URL } from "@/config";
 import { useUserStore } from "@/stores/modules/user";
 
 import InfoDialog from "./InfoDialog.vue";

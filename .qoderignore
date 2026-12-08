@@ -1,0 +1,20 @@
+# Qoder 索引排除（写法同 .gitignore，修改后需重启 Qoder IDE 生效）
+# 目的：依赖与构建产物不参与代码索引，降低内存与 CPU 占用
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+
+# 缓存
+.eslintcache
+*.tsbuildinfo
+.vite/
+
+# IDE 配置
+.idea/
+.vscode/
+
+# 日志
+*.log
+*.log*
