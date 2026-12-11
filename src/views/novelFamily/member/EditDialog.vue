@@ -2,108 +2,119 @@
   <el-dialog
     v-model="visible"
     :title="isEdit ? '编辑成员' : '新增成员'"
-    width="640px"
+    width="min(1180px, 94vw)"
+    class="member-edit-dialog"
     destroy-on-close
     :close-on-click-modal="false"
   >
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
-      <el-row :gutter="16">
-        <el-col :span="12">
-          <el-form-item label="所属家族" prop="familyId">
-            <el-select v-model="form.familyId" placeholder="请选择家族" filterable style="width: 100%">
-              <el-option v-for="item in familyOptions" :key="item.id" :label="item.name" :value="item.id" />
-            </el-select>
+    <el-form ref="formRef" :model="form" :rules="rules" label-width="90px" class="member-edit__form">
+      <div class="member-edit">
+        <!-- 左侧：基础信息 -->
+        <div class="member-edit__left">
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-form-item label="所属家族" prop="familyId">
+                <el-select v-model="form.familyId" placeholder="请选择家族" filterable style="width: 100%">
+                  <el-option v-for="item in familyOptions" :key="item.id" :label="item.name" :value="item.id" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="姓名" prop="name">
+                <el-input v-model="form.name" placeholder="成员姓名" maxlength="100" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="字/号/别称">
+                <el-input v-model="form.alias" placeholder="如：字子瑜" maxlength="200" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="性别">
+                <el-select v-model="form.gender" placeholder="请选择" clearable style="width: 100%">
+                  <el-option label="男" value="M" />
+                  <el-option label="女" value="F" />
+                  <el-option label="未知" value="未知" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="辈分">
+                <el-input v-model="form.generation" placeholder="如：第三代 / 玄字辈" maxlength="50" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="身份/头衔">
+                <el-input v-model="form.title" placeholder="如：家主 / 嫡长子 / 大长老" maxlength="100" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="角色定位">
+                <el-select v-model="form.roleType" placeholder="请选择" clearable style="width: 100%">
+                  <el-option v-for="item in memberRoleDict" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="年龄">
+                <el-input-number v-model="form.age" :min="0" :max="9999" controls-position="right" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="排序">
+                <el-input-number v-model="form.sort" :min="0" :max="9999" controls-position="right" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="是否家主">
+                <el-switch v-model="form.isHead" :active-value="1" :inactive-value="0" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="核心角色">
+                <el-switch v-model="form.isCore" :active-value="1" :inactive-value="0" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="性格标签">
+                <el-select
+                  v-model="form.personality"
+                  multiple
+                  filterable
+                  allow-create
+                  default-first-option
+                  :reserve-keyword="false"
+                  placeholder="输入后回车创建标签"
+                  style="width: 100%"
+                >
+                  <el-option v-for="tag in personalityOptions" :key="tag" :label="tag" :value="tag" />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+        <!-- 右侧：长文本 -->
+        <div class="member-edit__right">
+          <el-form-item label="外貌描述" class="member-edit__block">
+            <el-input
+              v-model="form.appearance"
+              type="textarea"
+              resize="none"
+              maxlength="10000"
+              placeholder="外貌、衣着、气质特征"
+            />
           </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="姓名" prop="name">
-            <el-input v-model="form.name" placeholder="成员姓名" maxlength="100" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="字/号/别称">
-            <el-input v-model="form.alias" placeholder="如：字子瑜" maxlength="200" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="性别">
-            <el-select v-model="form.gender" placeholder="请选择" clearable style="width: 100%">
-              <el-option label="男" value="M" />
-              <el-option label="女" value="F" />
-              <el-option label="未知" value="未知" />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="辈分">
-            <el-input v-model="form.generation" placeholder="如：第三代 / 玄字辈" maxlength="50" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="身份/头衔">
-            <el-input v-model="form.title" placeholder="如：家主 / 嫡长子 / 大长老" maxlength="100" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="角色定位">
-            <el-select v-model="form.roleType" placeholder="请选择" clearable style="width: 100%">
-              <el-option v-for="item in memberRoleDict" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="年龄">
-            <el-input-number v-model="form.age" :min="0" :max="9999" controls-position="right" style="width: 100%" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="是否家主">
-            <el-switch v-model="form.isHead" :active-value="1" :inactive-value="0" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="核心角色">
-            <el-switch v-model="form.isCore" :active-value="1" :inactive-value="0" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="排序">
-            <el-input-number v-model="form.sort" :min="0" :max="9999" controls-position="right" style="width: 100%" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="性格标签">
-            <el-select
-              v-model="form.personality"
-              multiple
-              filterable
-              allow-create
-              default-first-option
-              :reserve-keyword="false"
-              placeholder="输入后回车创建标签"
-              style="width: 100%"
-            >
-              <el-option v-for="tag in personalityOptions" :key="tag" :label="tag" :value="tag" />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="外貌描述">
-            <el-input v-model="form.appearance" type="textarea" :rows="10" maxlength="10000" placeholder="外貌、衣着、气质特征" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="人物小传">
+          <el-form-item label="人物小传" class="member-edit__block">
             <el-input
               v-model="form.bio"
               type="textarea"
-              :rows="10"
+              resize="none"
               maxlength="20000"
               placeholder="人物经历、性格背景、剧情作用（支持 Markdown）"
             />
           </el-form-item>
-        </el-col>
-      </el-row>
+        </div>
+      </div>
     </el-form>
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
@@ -252,3 +263,46 @@ const handleSubmit = async () => {
   }
 };
 </script>
+
+<style scoped>
+/* 弹窗内容固定在视口内，左右分栏展示，避免出现滚动 */
+.member-edit-dialog :deep(.el-dialog__body) {
+  height: calc(100vh - 240px);
+  min-height: 420px;
+  padding-top: 12px;
+  overflow: hidden;
+}
+.member-edit__form,
+.member-edit {
+  height: 100%;
+}
+.member-edit {
+  display: flex;
+  gap: 24px;
+}
+.member-edit__left {
+  flex: 0 0 54%;
+  min-width: 0;
+}
+.member-edit__right {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.member-edit__block {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+.member-edit__block :deep(.el-form-item__content) {
+  flex: 1;
+  min-height: 0;
+}
+.member-edit__block :deep(.el-textarea),
+.member-edit__block :deep(.el-textarea__inner) {
+  height: 100%;
+}
+</style>

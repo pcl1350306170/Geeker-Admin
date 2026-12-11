@@ -5,8 +5,8 @@
       <el-result
         v-if="result.ok"
         icon="success"
-        :title="`成功导入 ${result.successCount} 位成员`"
-        sub-title="成员已写入所选家族，关闭弹窗后可查看列表"
+        :title="`导入完成：新增 ${result.createdCount} 位，更新 ${result.updatedCount} 位`"
+        sub-title="新增成员已写入所选家族，更新的成员已按 JSON 内容保存，关闭弹窗后可查看列表"
       />
       <div v-else class="import-error-block">
         <el-alert
@@ -30,7 +30,7 @@
         type="info"
         :closable="false"
         show-icon
-        title="支持成员数组或 { members: [...] }；姓名必填；单次最多 500 条，文件不超过 2MB。"
+        title="支持成员数组或 { members: [...] }；姓名必填；单次最多 500 条，文件不超过 2MB。带 id 或家族内同名的数据会更新已有人物，且只更新 JSON 中出现的字段。"
       />
 
       <div class="import-toolbar">
@@ -74,13 +74,19 @@
       <el-alert v-if="parseError" class="parse-error" type="error" :closable="false" show-icon :title="parseError" />
 
       <div v-if="rows.length" class="preview-head">
-        预览：共 {{ rows.length }} 条
+        预览：共 {{ rows.length }} 条（新增 {{ createCount }} / 更新 {{ updateCount }}）
         <span v-if="invalidCount" class="preview-head__bad">（{{ invalidCount }} 条存在问题）</span>
         <span v-else class="preview-head__ok">（全部通过）</span>
       </div>
       <el-table v-if="rows.length" :data="rows" size="small" border max-height="300" class="preview-table">
         <el-table-column type="index" label="#" width="50" align="center" />
         <el-table-column prop="name" label="姓名" width="120" show-overflow-tooltip />
+        <el-table-column label="处理" width="76" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.action === 'update'" type="warning" size="small">更新</el-tag>
+            <el-tag v-else type="success" size="small">新增</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="genderText" label="性别" width="70" align="center" />
         <el-table-column prop="generation" label="辈分" width="80" show-overflow-tooltip />
         <el-table-column prop="title" label="头衔" min-width="120" show-overflow-tooltip />
@@ -127,6 +133,7 @@ const visible = computed({
 const MAX_COUNT = 500;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const IMPORT_FIELDS = [
+  "id",
   "familyId",
   "name",
   "alias",
@@ -150,6 +157,7 @@ interface PreviewRow {
   title: string;
   roleLabel: string;
   issues: string[];
+  action: "create" | "update";
 }
 
 const inputMode = ref<"file" | "paste">("file");
@@ -170,7 +178,12 @@ const roleLabelMap = computed(() => {
   return map;
 });
 const invalidCount = computed(() => rows.value.filter(row => row.issues.length > 0).length);
+const createCount = computed(() => rows.value.filter(row => row.action === "create").length);
+const updateCount = computed(() => rows.value.filter(row => row.action === "update").length);
 const canSubmit = computed(() => rows.value.length > 0 && invalidCount.value === 0 && !!familyId.value && !submitting.value);
+
+// 单条数据实际归属家族：自身 familyId 优先，否则用弹窗所选家族
+const resolveFamilyId = (item: NovelMember.ReqImportMemberItem) => item.familyId ?? familyId.value;
 
 const normalizeGender = (value?: string | null): string => {
   if (value === undefined || value === null) return "";
@@ -220,10 +233,14 @@ const checkLength = (value: unknown, max: number, label: string, issues: string[
 };
 
 const buildPreview = () => {
+  // 重名计数按家族维度（与后端校验口径一致）
   const nameCount = new Map<string, number>();
   rawItems.value.forEach(item => {
     const name = typeof item.name === "string" ? item.name.trim() : "";
-    if (name) nameCount.set(name, (nameCount.get(name) || 0) + 1);
+    if (name) {
+      const key = `${resolveFamilyId(item) ?? ""}|${name}`;
+      nameCount.set(key, (nameCount.get(key) || 0) + 1);
+    }
   });
 
   rows.value = rawItems.value.map(item => {
@@ -266,9 +283,15 @@ const buildPreview = () => {
 
     if (personalityLength(item.personality) > 500) issues.push("性格标签总长度超过 500 字符");
 
+    // 处理方式：带 id 或家族内同名 → 更新已有人物；否则新增
+    const hasId = item.id !== undefined && item.id !== null && String(item.id).trim() !== "";
+    const sameFamily = !item.familyId || item.familyId === familyId.value;
+    const nameExists = !!name && sameFamily && existingNames.value.has(name);
+    const action: "create" | "update" = hasId || nameExists ? "update" : "create";
+
     if (name) {
-      if ((nameCount.get(name) || 0) > 1) issues.push("本批数据中姓名重复");
-      if (existingNames.value.has(name)) issues.push("该家族已存在同名成员");
+      const key = `${resolveFamilyId(item) ?? ""}|${name}`;
+      if ((nameCount.get(key) || 0) > 1) issues.push("本批数据中同家族内姓名重复");
     }
 
     return {
@@ -277,7 +300,8 @@ const buildPreview = () => {
       generation: item.generation || "",
       title: item.title || "",
       roleLabel: roleType ? roleLabelMap.value.get(roleType) || roleType : "-",
-      issues
+      issues,
+      action
     };
   });
 };
@@ -427,7 +451,7 @@ const handleImport = async () => {
     const { data } = await importMembersApi(payload);
     result.value = data;
     if (data.ok) {
-      ElMessage.success(`成功导入 ${data.successCount} 位成员`);
+      ElMessage.success(`新增 ${data.createdCount} 位，更新 ${data.updatedCount} 位`);
       emit("imported");
     } else {
       ElMessage.warning("校验未通过，本次未写入任何数据");

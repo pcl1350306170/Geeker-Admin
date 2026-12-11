@@ -543,6 +543,8 @@ export namespace NovelMember {
   }
   // 批量导入的单个成员（宽松：字符串数字 / 布尔 / 数组或逗号分隔标签均可）
   export interface ReqImportMemberItem {
+    // 成员ID：导出文件回写时用于精确识别已有人物（优先于姓名匹配）
+    id?: number;
     familyId?: number;
     name?: string;
     alias?: string;
@@ -574,8 +576,32 @@ export namespace NovelMember {
     ok: boolean;
     total: number;
     successCount: number;
+    createdCount: number;
+    updatedCount: number;
     ids: number[];
     errors: ResImportError[];
+  }
+  // 导出的单个成员（字段与导入项一致）
+  export interface ResMemberExportItem {
+    id: number;
+    familyId: number;
+    name: string;
+    alias: string;
+    gender: string;
+    generation: string;
+    title: string;
+    roleType: string;
+    age: number;
+    personality: string[];
+    appearance: string;
+    bio: string;
+    isHead: number;
+    isCore: number;
+    sort: number;
+  }
+  // 导出结果（可直接作为导入 JSON）
+  export interface ResMemberExport {
+    members: ResMemberExportItem[];
   }
 }
 

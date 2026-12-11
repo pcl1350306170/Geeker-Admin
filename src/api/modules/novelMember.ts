@@ -38,6 +38,13 @@ export const importMembersApi = (params: NovelMember.ReqImportMembers) => {
 };
 
 /**
+ * @description 按筛选条件导出成员（JSON，字段与导入项一致，可直接修改后回写导入）
+ */
+export const exportMembersApi = (params: NovelMember.ReqQueryParams) => {
+  return http.get<NovelMember.ResMemberExport>(NOVEL_MEMBER_PORT + "/export", params, { loading: false, cancel: false });
+};
+
+/**
  * @description 删除成员（级联删除其相关关系）
  */
 export const deleteMemberApi = (id: number) => {

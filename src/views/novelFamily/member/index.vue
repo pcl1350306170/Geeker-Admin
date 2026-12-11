@@ -39,6 +39,7 @@
       <el-button type="primary" plain :icon="UploadFilled" :disabled="!searchState.novelId" @click="openImport">
         批量导入
       </el-button>
+      <el-button type="primary" plain :icon="Download" :loading="exporting" @click="handleExport">导出 JSON</el-button>
     </div>
 
     <!-- 表格 -->
@@ -133,14 +134,14 @@
 </template>
 
 <script setup lang="ts" name="novelMemberIndex">
-import { Plus, Search, UploadFilled } from "@element-plus/icons-vue";
+import { Download, Plus, Search, UploadFilled } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { getFamilyListApi } from "@/api/modules/novelFamily";
 import { getNovelAllApi } from "@/api/modules/novel";
-import { deleteMemberApi, getMemberListApi } from "@/api/modules/novelMember";
+import { deleteMemberApi, exportMembersApi, getMemberListApi } from "@/api/modules/novelMember";
 import { Novel, NovelFamily, NovelMember } from "@/api/interface";
 import { getDictLabel, getDictTagType, useDict } from "@/hooks/useDict";
 import { formatTime } from "@/utils/format";
@@ -170,6 +171,7 @@ const pageable = reactive({ pageNum: 1, pageSize: 10, total: 0 });
 const editVisible = ref(false);
 const editMemberId = ref(0);
 const importVisible = ref(false);
+const exporting = ref(false);
 const detailVisible = ref(false);
 const currentMemberId = ref(0);
 
@@ -284,6 +286,42 @@ const handleSaved = () => {
 
 const openImport = () => {
   importVisible.value = true;
+};
+
+// 按当前筛选条件导出成员，导出文件可直接修改后再导入回写
+const handleExport = async () => {
+  exporting.value = true;
+  try {
+    const { data } = await exportMembersApi({
+      pageNum: 1,
+      pageSize: 1,
+      keyword: searchState.keyword || undefined,
+      novelId: searchState.novelId,
+      familyId: searchState.familyId,
+      roleType: searchState.roleType || undefined,
+      isCore: searchState.coreOnly ? 1 : undefined
+    });
+    const members = data.members || [];
+    if (!members.length) {
+      ElMessage.warning("当前筛选条件下没有可导出的成员");
+      return;
+    }
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(
+      now.getMinutes()
+    )}`;
+    const blob = new Blob([JSON.stringify({ members }, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `家族成员导出_${stamp}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    ElMessage.success(`已导出 ${members.length} 位成员`);
+  } finally {
+    exporting.value = false;
+  }
 };
 
 const handleImported = () => {
