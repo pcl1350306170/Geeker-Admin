@@ -30,12 +30,12 @@
         type="info"
         :closable="false"
         show-icon
-        title="支持成员数组或 { members: [...] }；姓名必填；单次最多 500 条，文件不超过 2MB。带 id 或家族内同名的数据会更新已有人物，且只更新 JSON 中出现的字段。"
+        title="支持成员数组或 { members: [...] }；姓名必填；单次最多 500 条，文件不超过 2MB。带 id 或家族内同名的数据会更新已有人物（只更新 JSON 中出现的字段）；id 在本库不存在或与家族不匹配时，自动按姓名匹配或作为新增。未选默认家族时，每条数据必须带 familyId。"
       />
 
       <div class="import-toolbar">
-        <span class="import-toolbar__label">导入到家族</span>
-        <el-select v-model="familyId" filterable placeholder="请选择家族" style="width: 220px">
+        <span class="import-toolbar__label">默认导入家族（可选）</span>
+        <el-select v-model="familyId" filterable clearable placeholder="不选则按数据中的 familyId 导入" style="width: 250px">
           <el-option v-for="item in familyOptions" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
         <el-button link type="primary" :icon="Download" @click="downloadTemplate">下载 JSON 模板</el-button>
@@ -53,7 +53,7 @@
             <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
             <div class="el-upload__text">将 JSON 文件拖到此处，或<em>点击选择</em></div>
             <template #tip>
-              <div class="el-upload__tip">仅支持 .json 文件，导入成员归属上方所选家族</div>
+              <div class="el-upload__tip">仅支持 .json 文件；未选默认家族时按数据内 familyId 导入</div>
             </template>
           </el-upload>
         </el-tab-pane>
@@ -62,7 +62,7 @@
             v-model="rawText"
             type="textarea"
             :rows="9"
-            placeholder='粘贴 JSON，例如：{"members":[{"name":"景盛","gender":"M","generation":"G1","roleType":"MAJOR_SUPPORT"}]}'
+            placeholder='粘贴 JSON，例如：{"members":[{"name":"景盛","gender":"M","generation":"1","generationName":"玄字辈","roleType":"MAJOR_SUPPORT"}]}'
             @input="resetPreview"
           />
           <div class="paste-actions">
@@ -88,7 +88,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="genderText" label="性别" width="70" align="center" />
-        <el-table-column prop="generation" label="辈分" width="80" show-overflow-tooltip />
+        <el-table-column prop="generation" label="辈分" width="140" show-overflow-tooltip />
         <el-table-column prop="title" label="头衔" min-width="120" show-overflow-tooltip />
         <el-table-column prop="roleLabel" label="角色" width="110" />
         <el-table-column label="校验" min-width="220">
@@ -119,6 +119,7 @@ import { getFamilyListApi } from "@/api/modules/novelFamily";
 import { getMemberListApi, importMembersApi } from "@/api/modules/novelMember";
 import { NovelFamily, NovelMember } from "@/api/interface";
 import { useDict } from "@/hooks/useDict";
+import { formatGeneration } from "@/utils/format";
 
 const props = defineProps<{ visible: boolean; defaultFamilyId?: number; novelId?: number }>();
 const emit = defineEmits<{ "update:visible": [value: boolean]; imported: [] }>();
@@ -139,6 +140,7 @@ const IMPORT_FIELDS = [
   "alias",
   "gender",
   "generation",
+  "generationName",
   "title",
   "roleType",
   "age",
@@ -180,7 +182,7 @@ const roleLabelMap = computed(() => {
 const invalidCount = computed(() => rows.value.filter(row => row.issues.length > 0).length);
 const createCount = computed(() => rows.value.filter(row => row.action === "create").length);
 const updateCount = computed(() => rows.value.filter(row => row.action === "update").length);
-const canSubmit = computed(() => rows.value.length > 0 && invalidCount.value === 0 && !!familyId.value && !submitting.value);
+const canSubmit = computed(() => rows.value.length > 0 && invalidCount.value === 0 && !submitting.value);
 
 // 单条数据实际归属家族：自身 familyId 优先，否则用弹窗所选家族
 const resolveFamilyId = (item: NovelMember.ReqImportMemberItem) => item.familyId ?? familyId.value;
@@ -251,6 +253,7 @@ const buildPreview = () => {
 
     checkLength(item.alias, 200, "字/号/别称", issues);
     checkLength(item.generation, 50, "辈分", issues);
+    checkLength(item.generationName, 50, "字辈", issues);
     checkLength(item.title, 100, "头衔", issues);
     checkLength(item.appearance, 1000, "外貌描述", issues);
     checkLength(item.bio, 20000, "人物小传", issues);
@@ -284,6 +287,8 @@ const buildPreview = () => {
     if (personalityLength(item.personality) > 500) issues.push("性格标签总长度超过 500 字符");
 
     // 处理方式：带 id 或家族内同名 → 更新已有人物；否则新增
+    const resolvedFamilyId = resolveFamilyId(item);
+    if (!resolvedFamilyId) issues.push("缺少家族ID（请选择默认家族或补全 familyId）");
     const hasId = item.id !== undefined && item.id !== null && String(item.id).trim() !== "";
     const sameFamily = !item.familyId || item.familyId === familyId.value;
     const nameExists = !!name && sameFamily && existingNames.value.has(name);
@@ -297,7 +302,7 @@ const buildPreview = () => {
     return {
       name,
       genderText: genderText(gender),
-      generation: item.generation || "",
+      generation: formatGeneration(item.generation, item.generationName),
       title: item.title || "",
       roleLabel: roleType ? roleLabelMap.value.get(roleType) || roleType : "-",
       issues,
@@ -408,7 +413,8 @@ const downloadTemplate = () => {
         name: "景盛",
         alias: "字伯安",
         gender: "M",
-        generation: "G1",
+        generation: "1",
+        generationName: "玄字辈",
         title: "永安当二管事",
         roleType: "MAJOR_SUPPORT",
         age: 52,
@@ -441,7 +447,7 @@ const pickImportFields = (item: NovelMember.ReqImportMemberItem) => {
 };
 
 const handleImport = async () => {
-  if (!canSubmit.value || !familyId.value) return;
+  if (!canSubmit.value) return;
   submitting.value = true;
   try {
     const payload: NovelMember.ReqImportMembers = {

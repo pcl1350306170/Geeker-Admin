@@ -39,8 +39,20 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="辈分">
-                <el-input v-model="form.generation" placeholder="如：第三代 / 玄字辈" maxlength="50" />
+              <el-form-item label="代数">
+                <el-input-number
+                  v-model="form.generationNum"
+                  :min="1"
+                  :max="999"
+                  controls-position="right"
+                  placeholder="第几代（1 = 始祖）"
+                  style="width: 100%"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="字辈">
+                <el-input v-model="form.generationName" placeholder="如：玄字辈（可选）" maxlength="50" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -162,12 +174,14 @@ const personalityOptions = ref<string[]>([
   "赤诚"
 ]);
 
-const form = reactive<NovelMember.ReqSaveMember>({
+const form = reactive<NovelMember.ReqSaveMember & { generationNum?: number }>({
   familyId: undefined,
   name: "",
   alias: "",
   gender: "",
   generation: "",
+  generationNum: undefined,
+  generationName: "",
   title: "",
   roleType: "",
   age: undefined,
@@ -213,6 +227,8 @@ watch(
         alias: data.alias || "",
         gender: normalizeGender(data.gender),
         generation: data.generation || "",
+        generationNum: data.generation ? Number(String(data.generation).replace(/[^\d]/g, "")) || undefined : undefined,
+        generationName: data.generationName || "",
         title: data.title || "",
         roleType: data.roleType || "",
         age: data.age ?? undefined,
@@ -230,6 +246,8 @@ watch(
         alias: "",
         gender: "",
         generation: "",
+        generationNum: undefined,
+        generationName: "",
         title: "",
         roleType: "",
         age: undefined,
@@ -249,11 +267,17 @@ const handleSubmit = async () => {
   const valid = await formRef.value?.validate().catch(() => false);
   if (!valid) return;
   saving.value = true;
+  // 代数为纯数字字符串，空值提交空串以支持清空
+  const { generationNum, ...rest } = form;
+  const payload: NovelMember.ReqSaveMember = {
+    ...rest,
+    generation: generationNum !== undefined && generationNum !== null ? String(generationNum) : ""
+  };
   try {
     if (isEdit.value) {
-      await updateMemberApi(props.memberId, { ...form });
+      await updateMemberApi(props.memberId, payload);
     } else {
-      await addMemberApi({ ...form });
+      await addMemberApi(payload);
     }
     ElMessage.success("保存成功");
     visible.value = false;

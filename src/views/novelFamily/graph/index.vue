@@ -207,10 +207,11 @@ const genNum = (g?: string) => {
   const n = parseInt(g.replace(/[^\d]/g, ""), 10);
   return Number.isNaN(n) ? Number.MAX_SAFE_INTEGER : n;
 };
-const genLabel = (g?: string) => {
-  if (!g) return "";
-  const n = parseInt(g.replace(/[^\d]/g, ""), 10);
-  return Number.isNaN(n) ? g : `第${n}代`;
+// 辈分展示：第N代 · 字辈
+const genLabel = (g?: string, generationName?: string) => {
+  const n = g ? parseInt(g.replace(/[^\d]/g, ""), 10) : NaN;
+  const gen = Number.isNaN(n) ? g || "" : `第${n}代`;
+  return [gen, generationName?.trim()].filter(Boolean).join(" · ");
 };
 
 // ---------- 阶梯型（世系）布局：按辈分从上到下分层、同辈横向排开 ----------
@@ -345,6 +346,7 @@ const buildDisplayGraph = (): { nodes: GroupGraphNode[]; edges: DisplayEdge[] } 
       isHead: 0,
       sub: "点击展开",
       generation: srcNode?.generation,
+      generationName: srcNode?.generationName,
       isGroup: true,
       sourceMemberId: Number(e.source.replace(/^\D+/, "")),
       relationType: e.relationType,
@@ -394,7 +396,7 @@ const memberMetaTags = computed(() => {
   if (!m) return [];
   const tags: string[] = [];
   if (m.sub) tags.push(m.sub);
-  const gl = genLabel(m.generation);
+  const gl = genLabel(m.generation, m.generationName);
   if (gl) tags.push(gl);
   if (m.isHead === 1) tags.push("家主");
   return tags;
@@ -522,7 +524,7 @@ const buildOption = (): echarts.EChartsOption => {
         const statusLabel = isFamilies ? getDictLabel(familyStatusDict.value, n.type) : "";
         if (n.sub) lines.push(n.sub);
         if (!isFamilies) {
-          const gl = genLabel(n.generation);
+          const gl = genLabel(n.generation, n.generationName);
           if (gl) lines.push(gl);
         }
         if (typeLabel) lines.push(typeLabel);

@@ -491,6 +491,8 @@ export namespace NovelMember {
     alias: string;
     gender: string;
     generation: string;
+    // 字辈（辈分称谓，如玄字辈）
+    generationName?: string;
     title: string;
     roleType: string;
     age: number;
@@ -510,6 +512,8 @@ export namespace NovelMember {
     alias: string;
     gender: string;
     generation: string;
+    // 字辈（辈分称谓，如玄字辈）
+    generationName?: string;
     title: string;
     roleType: string;
     age: number;
@@ -531,6 +535,8 @@ export namespace NovelMember {
     alias?: string;
     gender?: string;
     generation?: string;
+    // 字辈（辈分称谓，如玄字辈）
+    generationName?: string;
     title?: string;
     roleType?: string;
     age?: number;
@@ -550,6 +556,8 @@ export namespace NovelMember {
     alias?: string;
     gender?: string;
     generation?: string;
+    // 字辈（辈分称谓，如玄字辈）
+    generationName?: string;
     title?: string;
     roleType?: string;
     age?: number | string;
@@ -562,7 +570,8 @@ export namespace NovelMember {
   }
   // 批量导入参数
   export interface ReqImportMembers {
-    familyId: number;
+    // 顶层家族可选：未指定时按每条数据的 familyId 导入
+    familyId?: number;
     members: ReqImportMemberItem[];
   }
   // 批量导入逐条错误
@@ -589,6 +598,8 @@ export namespace NovelMember {
     alias: string;
     gender: string;
     generation: string;
+    // 字辈（辈分称谓，如玄字辈）
+    generationName?: string;
     title: string;
     roleType: string;
     age: number;
@@ -651,7 +662,10 @@ export namespace NovelRelation {
     type: string;
     isHead: number;
     sub: string;
+    /** 代数（纯数字字符串，1 = 第一代始祖） */
     generation?: string;
+    /** 字辈（辈分称谓，如玄字辈） */
+    generationName?: string;
     gender?: string;
   }
   // 图谱边

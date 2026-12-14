@@ -66,7 +66,9 @@
       <el-table-column label="性别" width="60" align="center">
         <template #default="{ row }">{{ formatGender(row.gender) }}</template>
       </el-table-column>
-      <el-table-column prop="generation" label="辈分" width="90" show-overflow-tooltip />
+      <el-table-column label="辈分" width="140" show-overflow-tooltip>
+        <template #default="{ row }">{{ formatGeneration(row.generation, row.generationName) }}</template>
+      </el-table-column>
       <el-table-column prop="title" label="头衔" min-width="120" show-overflow-tooltip />
       <el-table-column label="角色" width="90" align="center">
         <template #default="{ row }">
@@ -144,7 +146,7 @@ import { getNovelAllApi } from "@/api/modules/novel";
 import { deleteMemberApi, exportMembersApi, getMemberListApi } from "@/api/modules/novelMember";
 import { Novel, NovelFamily, NovelMember } from "@/api/interface";
 import { getDictLabel, getDictTagType, useDict } from "@/hooks/useDict";
-import { formatTime } from "@/utils/format";
+import { formatGeneration, formatTime } from "@/utils/format";
 import DetailDrawer from "@/views/novelFamily/member/DetailDrawer.vue";
 import EditDialog from "@/views/novelFamily/member/EditDialog.vue";
 import ImportDialog from "@/views/novelFamily/member/ImportDialog.vue";

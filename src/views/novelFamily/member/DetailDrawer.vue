@@ -6,6 +6,15 @@
     destroy-on-close
     :close-on-click-modal="false"
   >
+    <!-- 标题栏：一键复制人物信息 -->
+    <template #header>
+      <div class="detail-header">
+        <span class="detail-header__title">{{ detail ? detail.name : "成员详情" }}</span>
+        <el-button type="primary" plain size="small" :icon="CopyDocument" :disabled="!detail" @click="handleCopy">
+          复制信息
+        </el-button>
+      </div>
+    </template>
     <div v-if="detail" class="member-detail">
       <!-- 概览 -->
       <div class="member-detail__overview">
@@ -32,7 +41,9 @@
         <el-tab-pane label="基本信息" name="base">
           <el-descriptions :column="3" border>
             <el-descriptions-item label="性别">{{ formatGender(detail.gender) }}</el-descriptions-item>
-            <el-descriptions-item label="辈分">{{ detail.generation || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="辈分">{{
+              formatGeneration(detail.generation, detail.generationName)
+            }}</el-descriptions-item>
             <el-descriptions-item label="年龄">{{ detail.age ?? "-" }}</el-descriptions-item>
             <el-descriptions-item label="创建人">{{ detail.createdBy || "-" }}</el-descriptions-item>
             <el-descriptions-item label="更新时间" :span="2">{{ formatTime(detail.updatedAt) }}</el-descriptions-item>
@@ -106,7 +117,7 @@
 </template>
 
 <script setup lang="ts" name="novelMemberDetailDrawer">
-import { Plus } from "@element-plus/icons-vue";
+import { CopyDocument, Plus } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { computed, ref, watch } from "vue";
 
@@ -114,7 +125,7 @@ import { getMemberDetailApi } from "@/api/modules/novelMember";
 import { deleteRelationApi, getRelationListApi } from "@/api/modules/novelRelation";
 import { NovelMember, NovelRelation } from "@/api/interface";
 import { getDictLabel, getDictTagType, useDict } from "@/hooks/useDict";
-import { formatTime } from "@/utils/format";
+import { formatGeneration, formatTime } from "@/utils/format";
 import AddRelationDialog from "@/views/novelFamily/member/AddRelationDialog.vue";
 
 const props = defineProps<{ visible: boolean; memberId: number }>();
@@ -153,6 +164,31 @@ const formatGender = (gender?: string) => {
   return gender || "-";
 };
 
+// 一键复制人物资料（纯文本键值对），便于粘贴到对话或 AI 创作工具
+const handleCopy = async () => {
+  if (!detail.value) return;
+  const d = detail.value;
+  const lines: string[] = [`姓名：${d.name}${d.alias ? `（${d.alias}）` : ""}`, `家族：${d.familyName || "未知家族"}`];
+  if (d.gender) lines.push(`性别：${formatGender(d.gender)}`);
+  if (d.generation || d.generationName) lines.push(`辈分：${formatGeneration(d.generation, d.generationName)}`);
+  if (d.age !== null && d.age !== undefined) lines.push(`年龄：${d.age}`);
+  if (d.title) lines.push(`称号：${d.title}`);
+  if (d.roleType) lines.push(`角色：${getDictLabel(memberRoleDict.value, d.roleType) || d.roleType}`);
+  const identities: string[] = [];
+  if (d.isHead === 1) identities.push("家主");
+  if (d.isCore === 1) identities.push("核心角色");
+  if (identities.length) lines.push(`身份：${identities.join("、")}`);
+  if (d.personality?.length) lines.push(`性格标签：${d.personality.join("、")}`);
+  if (d.appearance) lines.push(`外貌描述：${d.appearance}`);
+  if (d.bio) lines.push(`人物小传：${d.bio}`);
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    ElMessage.success("人物信息已复制");
+  } catch {
+    ElMessage.error("复制失败，请手动选择文本复制");
+  }
+};
+
 const loadRelations = async () => {
   if (!props.memberId) return;
   relationLoading.value = true;
@@ -186,6 +222,17 @@ const handleRelationDelete = (row: NovelRelation.ResRelation) => {
 </script>
 
 <style scoped>
+.detail-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.detail-header__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
 .member-detail__overview {
   display: flex;
   gap: 14px;
