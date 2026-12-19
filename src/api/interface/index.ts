@@ -488,6 +488,7 @@ export namespace NovelMember {
     novelId: number;
     novelName: string;
     name: string;
+    avatar?: string;
     alias: string;
     gender: string;
     generation: string;
@@ -520,6 +521,7 @@ export namespace NovelMember {
     personality: string[];
     appearance: string;
     bio: string;
+    avatar?: string;
     isHead: number;
     isCore: number;
     sort: number;
@@ -543,6 +545,7 @@ export namespace NovelMember {
     personality?: string[];
     appearance?: string;
     bio?: string;
+    avatar?: string;
     isHead?: number;
     isCore?: number;
     sort?: number;
@@ -564,6 +567,7 @@ export namespace NovelMember {
     personality?: string[] | string;
     appearance?: string;
     bio?: string;
+    avatar?: string;
     isHead?: number | boolean | string;
     isCore?: number | boolean | string;
     sort?: number | string;
@@ -606,6 +610,7 @@ export namespace NovelMember {
     personality: string[];
     appearance: string;
     bio: string;
+    avatar: string;
     isHead: number;
     isCore: number;
     sort: number;

@@ -47,8 +47,11 @@
       <el-table-column prop="name" label="姓名" min-width="110" fixed="left" show-overflow-tooltip>
         <template #default="{ row }">
           <div class="member-cell">
-            <span class="member-cell__name">{{ row.name }}</span>
-            <span v-if="row.alias" class="member-cell__alias">{{ row.alias }}</span>
+            <el-avatar :size="28" :src="row.avatar">{{ row.name.slice(0, 1) }}</el-avatar>
+            <div>
+              <span class="member-cell__name">{{ row.name }}</span>
+              <span v-if="row.alias" class="member-cell__alias">{{ row.alias }}</span>
+            </div>
           </div>
         </template>
       </el-table-column>
@@ -358,6 +361,11 @@ onMounted(() => {
 }
 .filter-bar__select {
   width: 150px;
+}
+.member-cell {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 .member-cell__name {
   font-weight: 600;

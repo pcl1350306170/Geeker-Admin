@@ -18,7 +18,7 @@
     <div v-if="detail" class="member-detail">
       <!-- 概览 -->
       <div class="member-detail__overview">
-        <el-avatar :size="64" class="overview-avatar">{{ detail.name.slice(0, 1) }}</el-avatar>
+        <el-avatar :size="64" :src="detail.avatar" class="overview-avatar">{{ detail.name.slice(0, 1) }}</el-avatar>
         <div class="overview-info">
           <div class="overview-name">
             {{ detail.name }}
@@ -181,6 +181,7 @@ const handleCopy = async () => {
   if (d.personality?.length) lines.push(`性格标签：${d.personality.join("、")}`);
   if (d.appearance) lines.push(`外貌描述：${d.appearance}`);
   if (d.bio) lines.push(`人物小传：${d.bio}`);
+  if (d.avatar) lines.push(`头像：${d.avatar}`);
   try {
     await navigator.clipboard.writeText(lines.join("\n"));
     ElMessage.success("人物信息已复制");

@@ -105,8 +105,19 @@
             </el-col>
           </el-row>
         </div>
-        <!-- 右侧：长文本 -->
+        <!-- 右侧：头像 + 长文本 -->
         <div class="member-edit__right">
+          <el-form-item label="头像">
+            <div class="avatar-upload">
+              <el-avatar v-if="form.avatar" :size="64" :src="form.avatar" />
+              <el-upload :show-file-list="false" accept="image/*" :before-upload="handleAvatarUpload">
+                <el-button size="small" type="primary" plain :loading="avatarUploading">
+                  {{ form.avatar ? "更换" : "上传头像" }}
+                </el-button>
+              </el-upload>
+              <el-button v-if="form.avatar" size="small" link type="danger" @click="form.avatar = ''">清除</el-button>
+            </div>
+          </el-form-item>
           <el-form-item label="外貌描述" class="member-edit__block">
             <el-input
               v-model="form.appearance"
@@ -142,6 +153,7 @@ import type { FormInstance, FormRules } from "element-plus";
 
 import { getFamilyListApi } from "@/api/modules/novelFamily";
 import { addMemberApi, getMemberDetailApi, updateMemberApi } from "@/api/modules/novelMember";
+import { uploadImg } from "@/api/modules/upload";
 import { NovelFamily, NovelMember } from "@/api/interface";
 import { useDict } from "@/hooks/useDict";
 
@@ -158,6 +170,7 @@ const visible = computed({
 
 const formRef = ref<FormInstance>();
 const saving = ref(false);
+const avatarUploading = ref(false);
 const familyOptions = ref<NovelFamily.ResFamilyList[]>([]);
 const personalityOptions = ref<string[]>([
   "隐忍",
@@ -188,6 +201,7 @@ const form = reactive<NovelMember.ReqSaveMember & { generationNum?: number }>({
   personality: [],
   appearance: "",
   bio: "",
+  avatar: "",
   isHead: 0,
   isCore: 0,
   sort: 0
@@ -203,6 +217,21 @@ const normalizeGender = (value?: string) => {
   if (value === "男") return "M";
   if (value === "女") return "F";
   return value;
+};
+
+// 头像上传：复用现有上传接口，成功后回填 CDN URL
+const handleAvatarUpload = async (file: File) => {
+  avatarUploading.value = true;
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    const { data } = await uploadImg(fd);
+    form.avatar = data.fileUrl;
+  } finally {
+    avatarUploading.value = false;
+  }
+  // 阻止 el-upload 默认上传行为
+  return false;
 };
 
 const loadFamilyOptions = async () => {
@@ -235,6 +264,7 @@ watch(
         personality: data.personality || [],
         appearance: data.appearance || "",
         bio: data.bio || "",
+        avatar: data.avatar || "",
         isHead: data.isHead ?? 0,
         isCore: data.isCore ?? 0,
         sort: data.sort ?? 0
@@ -254,6 +284,7 @@ watch(
         personality: [],
         appearance: "",
         bio: "",
+        avatar: "",
         isHead: 0,
         isCore: 0,
         sort: 0
@@ -328,5 +359,10 @@ const handleSubmit = async () => {
 .member-edit__block :deep(.el-textarea),
 .member-edit__block :deep(.el-textarea__inner) {
   height: 100%;
+}
+.avatar-upload {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 </style>

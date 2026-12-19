@@ -147,6 +147,7 @@ const IMPORT_FIELDS = [
   "personality",
   "appearance",
   "bio",
+  "avatar",
   "isHead",
   "isCore",
   "sort"
