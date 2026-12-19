@@ -550,18 +550,24 @@ const buildOption = (): echarts.EChartsOption => {
           const isHead = n.isHead === 1;
           const isGroup = !!n.isGroup;
           const p = pos?.get(n.id);
+          const size = isFamilies ? (isHead ? 62 : 52) : isGroup ? 50 : isHead ? 54 : 42;
+          // 成员节点有头像时用圆形图片 symbol（推荐上传圆形头像），否则保持纯色圆圈
+          const useAvatar = !isFamilies && !isGroup && !!n.avatar;
+          const nodeColor = isGroup
+            ? "#8a919f"
+            : (genderNodeColor(n.gender, categoryIndex) ?? colorPalette[categoryIndex % colorPalette.length]);
           return {
             id: n.id,
             name: n.name,
             category: categoryMap.get(n.type || "") || "未分类",
             sourceName: n.name,
-            symbolSize: isFamilies ? (isHead ? 62 : 52) : isGroup ? 50 : isHead ? 54 : 42,
+            symbol: useAvatar ? `image://${n.avatar}` : undefined,
+            symbolSize: useAvatar ? [size, size] : size,
+            symbolKeepAspect: true,
             x: p?.[0],
             y: p?.[1],
             itemStyle: {
-              color: isGroup
-                ? "#8a919f"
-                : (genderNodeColor(n.gender, categoryIndex) ?? colorPalette[categoryIndex % colorPalette.length]),
+              color: nodeColor,
               borderColor: isHead ? "#f53f3f" : isGroup ? "#c9cdd4" : "#fff",
               borderWidth: isHead ? 3 : isGroup ? 2 : 1,
               borderType: isGroup ? "dashed" : "solid"

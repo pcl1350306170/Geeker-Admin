@@ -673,6 +673,8 @@ export namespace NovelRelation {
     /** 字辈（辈分称谓，如玄字辈） */
     generationName?: string;
     gender?: string;
+    /** 头像图片 URL（有头像时节点显示圆形图片） */
+    avatar?: string;
   }
   // 图谱边
   export interface GraphEdge {
