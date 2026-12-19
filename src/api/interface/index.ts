@@ -477,6 +477,7 @@ export namespace NovelMember {
     familyId?: number;
     novelId?: number;
     generation?: string;
+    gender?: string;
     roleType?: string;
     isCore?: number;
   }

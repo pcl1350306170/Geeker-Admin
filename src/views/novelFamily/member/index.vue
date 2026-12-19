@@ -25,6 +25,17 @@
         <el-option v-for="item in familyOptions" :key="item.id" :label="item.name" :value="item.id" />
       </el-select>
       <el-select
+        v-model="searchState.gender"
+        class="filter-bar__select--sm"
+        placeholder="全部性别"
+        clearable
+        @change="handleSearch"
+      >
+        <el-option label="男" value="M" />
+        <el-option label="女" value="F" />
+        <el-option label="未知" value="未知" />
+      </el-select>
+      <el-select
         v-model="searchState.roleType"
         class="filter-bar__select"
         placeholder="全部角色"
@@ -176,6 +187,7 @@ const searchState = reactive({
   keyword: "",
   novelId: undefined as number | undefined,
   familyId: undefined as number | undefined,
+  gender: "",
   roleType: "",
   coreOnly: false
 });
@@ -197,6 +209,7 @@ const fetchList = async () => {
       keyword: searchState.keyword || undefined,
       novelId: searchState.novelId,
       familyId: searchState.familyId,
+      gender: searchState.gender || undefined,
       roleType: searchState.roleType || undefined,
       isCore: searchState.coreOnly ? 1 : undefined
     });
@@ -311,6 +324,7 @@ const handleExport = async () => {
       keyword: searchState.keyword || undefined,
       novelId: searchState.novelId,
       familyId: searchState.familyId,
+      gender: searchState.gender || undefined,
       roleType: searchState.roleType || undefined,
       isCore: searchState.coreOnly ? 1 : undefined
     });
@@ -369,6 +383,9 @@ onMounted(() => {
 }
 .filter-bar__select {
   width: 150px;
+}
+.filter-bar__select--sm {
+  width: 110px;
 }
 .member-cell {
   display: flex;
