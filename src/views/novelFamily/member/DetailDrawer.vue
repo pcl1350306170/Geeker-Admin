@@ -18,7 +18,15 @@
     <div v-if="detail" class="member-detail">
       <!-- 概览 -->
       <div class="member-detail__overview">
-        <el-avatar :size="64" :src="detail.avatar" class="overview-avatar">{{ detail.name.slice(0, 1) }}</el-avatar>
+        <el-image
+          v-if="detail.avatar"
+          :src="detail.avatar"
+          :preview-src-list="[detail.avatar]"
+          preview-teleported
+          fit="cover"
+          class="overview-avatar"
+        />
+        <el-avatar v-else :size="64" class="overview-avatar">{{ detail.name.slice(0, 1) }}</el-avatar>
         <div class="overview-info">
           <div class="overview-name">
             {{ detail.name }}
@@ -243,8 +251,12 @@ const handleRelationDelete = (row: NovelRelation.ResRelation) => {
 }
 .overview-avatar {
   flex-shrink: 0;
+  width: 64px;
+  height: 64px;
   font-size: 26px;
+  cursor: pointer;
   background: var(--el-color-primary);
+  border-radius: 50%;
 }
 .overview-name {
   font-size: 18px;

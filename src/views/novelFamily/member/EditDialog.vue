@@ -109,7 +109,14 @@
         <div class="member-edit__right">
           <el-form-item label="头像">
             <div class="avatar-upload">
-              <el-avatar v-if="form.avatar" :size="64" :src="form.avatar" />
+              <el-image
+                v-if="form.avatar"
+                :src="form.avatar"
+                :preview-src-list="[form.avatar]"
+                preview-teleported
+                fit="cover"
+                class="avatar-preview"
+              />
               <el-upload :show-file-list="false" accept="image/*" :before-upload="handleAvatarUpload">
                 <el-button size="small" type="primary" plain :loading="avatarUploading">
                   {{ form.avatar ? "更换" : "上传头像" }}
@@ -364,5 +371,11 @@ const handleSubmit = async () => {
   display: flex;
   gap: 10px;
   align-items: center;
+}
+.avatar-preview {
+  width: 64px;
+  height: 64px;
+  cursor: pointer;
+  border-radius: 50%;
 }
 </style>
