@@ -90,13 +90,14 @@ const downloadTemplate = () => {
     _说明: "家族完整导入模板，将此文件交给 AI 并说‘按这个格式生成XX家族’即可",
     _字段说明: {
       "family.name": "家族名称（必填）",
-      "family.type": "CLAN-世家 | SECT-宗门 | FAMILY-家族 | GUILD-商会 | OTHER-其他",
-      "family.status": "MAIN-主角家族 | MAJOR-大势力 | MINOR-小势力 | EXTINCT-已灭",
+      "family.type":
+        "ROYAL-皇族 | NOBLE-世家 | SECT-宗门 | OFFICIAL-官宦 | MERCHANT-商贾 | HERMIT-隐世 | DEMONIC-魔道 | OTHER-其他",
+      "family.status": "TOP-一流 | SECOND-二流 | THIRD-三流 | WEAK-末流 | RISING-新兴 | DECLINING-没落",
       "family.relationOverview": "家族内人物基本关系、隐秘细节、派系斗争等（纯文本/Markdown）",
       "members[].gender": "M-男 | F-女 | 未知",
       "members[].generation": "纯数字字符串，1=第一代始祖，2=第二代...",
       "members[].generationName": "字辈称谓（如‘玄字辈’，可选）",
-      "members[].roleType": "PROTAGONIST-主角 | MAJOR_SUPPORT-重要配角 | SUPPORT-配角 | EXTRA-龙套",
+      "members[].roleType": "PROTAGONIST-主角 | MAJOR_SUPPORT-重要配角 | MINOR_SUPPORT-普通配角 | EXTRA-龙套",
       "members[].isHead": "0或1，家主填1",
       "members[].isCore": "0或1，核心角色填1",
       "members[].personality": '性格标签数组，如 ["隐忍","果决"]',
@@ -109,8 +110,8 @@ const downloadTemplate = () => {
     family: {
       name: "示例·琅琊云氏",
       alias: "云家",
-      type: "CLAN",
-      status: "MAJOR",
+      type: "NOBLE",
+      status: "TOP",
       introduction: "青州四大世家之首，以炼器闻名",
       background: "始祖云苍天降奇遇，得娲皇残片，创族于琅琊山……",
       creed: "器以载道，心正则炉纯",
@@ -119,7 +120,7 @@ const downloadTemplate = () => {
     },
     members: [
       { name: "云苍", gender: "M", generation: "1", title: "家主", roleType: "MAJOR_SUPPORT", isHead: 1, isCore: 1 },
-      { name: "婵幽", gender: "F", generation: "1", title: "主母", roleType: "SUPPORT", generationName: "婵字辈" },
+      { name: "婵幽", gender: "F", generation: "1", title: "主母", roleType: "MINOR_SUPPORT", generationName: "婵字辈" },
       { name: "云澈", gender: "M", generation: "3", roleType: "PROTAGONIST", isCore: 1, age: 16, personality: ["坚韧", "重情"] }
     ],
     relations: [
