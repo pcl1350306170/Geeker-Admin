@@ -39,6 +39,16 @@
       >
         收起分组
       </el-button>
+      <el-button
+        v-if="scope === 'members' && edges.length"
+        size="small"
+        type="primary"
+        plain
+        :icon="CopyDocument"
+        @click="handleCopyAllRelations"
+      >
+        复制关系
+      </el-button>
       <span class="toolbar__hint">
         {{
           scope === "families"
@@ -106,7 +116,7 @@
 <script setup lang="ts" name="novelGraphIndex">
 import * as echarts from "echarts";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { Edit, Plus } from "@element-plus/icons-vue";
+import { CopyDocument, Edit, Plus } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 import { getFamilyListApi } from "@/api/modules/novelFamily";
@@ -389,6 +399,22 @@ const handleScopeChange = () => {
 };
 
 const relationLabel = (type: string) => getDictLabel(relationTypeDict.value, type) || type;
+
+// 一键复制当前家族内所有成员关系
+const handleCopyAllRelations = async () => {
+  const nameMap = new Map(nodes.value.map(n => [n.id, n.name]));
+  const lines = edges.value.map(e => {
+    const src = nameMap.get(e.source) || e.source;
+    const tgt = nameMap.get(e.target) || e.target;
+    return `${src}-${tgt} ${relationLabel(e.relationType)}`;
+  });
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    ElMessage.success(`已复制 ${lines.length} 条关系`);
+  } catch {
+    ElMessage.error("复制失败");
+  }
+};
 
 // ---------- 人物关系面板 ----------
 const memberMetaTags = computed(() => {
