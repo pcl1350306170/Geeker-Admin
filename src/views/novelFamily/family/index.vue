@@ -22,6 +22,7 @@
       </el-select>
       <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
       <el-button type="primary" plain :icon="Plus" @click="openCreate">新增家族</el-button>
+      <el-button type="primary" plain :icon="UploadFilled" @click="fullImportVisible = true">导入家族</el-button>
     </div>
 
     <!-- 表格 -->
@@ -105,11 +106,19 @@
 
     <!-- 详情抽屉 -->
     <DetailDrawer v-model:visible="detailVisible" :family-id="currentFamilyId" @changed="fetchList" />
+
+    <!-- 完整导入弹窗 -->
+    <FullImportDialog
+      v-model:visible="fullImportVisible"
+      :novel-options="novelOptions"
+      :default-novel-id="searchState.novelId"
+      @imported="fetchList"
+    />
   </div>
 </template>
 
 <script setup lang="ts" name="novelFamilyIndex">
-import { Plus, Search } from "@element-plus/icons-vue";
+import { Plus, Search, UploadFilled } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
@@ -121,6 +130,7 @@ import { getDictLabel, getDictTagType, useDict } from "@/hooks/useDict";
 import { formatTime } from "@/utils/format";
 import DetailDrawer from "@/views/novelFamily/family/DetailDrawer.vue";
 import EditDialog from "@/views/novelFamily/family/EditDialog.vue";
+import FullImportDialog from "@/views/novelFamily/family/FullImportDialog.vue";
 
 const route = useRoute();
 
@@ -138,6 +148,7 @@ const pageable = reactive({ pageNum: 1, pageSize: 10, total: 0 });
 const editVisible = ref(false);
 const editFamilyId = ref(0);
 const detailVisible = ref(false);
+const fullImportVisible = ref(false);
 const currentFamilyId = ref(0);
 
 // 当前筛选选中的小说名称，用于新增弹窗展示「所属小说」

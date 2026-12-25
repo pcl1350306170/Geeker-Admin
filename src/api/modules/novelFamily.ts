@@ -36,3 +36,10 @@ export const updateFamilyApi = (id: number, params: NovelFamily.ReqSaveFamily) =
 export const deleteFamilyApi = (id: number) => {
   return http.delete(NOVEL_FAMILY_PORT + `/${id}`, {}, { loading: false });
 };
+
+/**
+ * @description 家族完整导入（家族 + 成员 + 关系，一步到位）
+ */
+export const importFamilyFullApi = (params: NovelFamily.ReqFamilyFullImport) => {
+  return http.post<NovelFamily.ResFamilyFullImport>(NOVEL_FAMILY_PORT + "/import-full", params, { loading: false });
+};

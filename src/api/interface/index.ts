@@ -470,6 +470,37 @@ export namespace NovelFamily {
     novelId?: number;
     sort?: number;
   }
+  // 家族完整导入
+  export interface ReqFamilyFullImport {
+    novelId: number;
+    family: {
+      name: string;
+      alias?: string;
+      type?: string;
+      status?: string;
+      introduction?: string;
+      background?: string;
+      creed?: string;
+      territory?: string;
+      relationOverview?: string;
+      emblem?: string;
+      cover?: string;
+    };
+    members: NovelMember.ReqImportMemberItem[];
+    relations: {
+      source: string;
+      target: string;
+      relationType: string;
+      description?: string;
+      status?: string;
+    }[];
+  }
+  export interface ResFamilyFullImport {
+    familyId: number;
+    familyName: string;
+    memberCount: number;
+    relationCount: number;
+  }
 }
 
 export namespace NovelMember {
