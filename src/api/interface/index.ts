@@ -441,6 +441,7 @@ export namespace NovelFamily {
     background: string;
     creed: string;
     territory: string;
+    relationOverview: string;
     emblem: string;
     cover: string;
     sort: number;
@@ -463,6 +464,7 @@ export namespace NovelFamily {
     background?: string;
     creed?: string;
     territory?: string;
+    relationOverview?: string;
     emblem?: string;
     cover?: string;
     novelId?: number;

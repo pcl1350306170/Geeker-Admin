@@ -50,6 +50,10 @@
             <div class="block__title">背景故事</div>
             <div class="block__content">{{ detail.background }}</div>
           </div>
+          <div v-if="detail.relationOverview" class="block">
+            <div class="block__title">人物关系概况</div>
+            <div class="block__content">{{ detail.relationOverview }}</div>
+          </div>
           <div v-if="detail.cover" class="block">
             <div class="block__title">封面图</div>
             <el-image

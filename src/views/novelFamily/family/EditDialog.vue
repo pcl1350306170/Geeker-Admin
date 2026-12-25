@@ -49,6 +49,17 @@
             <el-input v-model="form.territory" placeholder="如：青州琅琊郡" maxlength="200" />
           </el-form-item>
         </el-col>
+        <el-col :span="24">
+          <el-form-item label="人物关系概况">
+            <el-input
+              v-model="form.relationOverview"
+              type="textarea"
+              :rows="4"
+              maxlength="5000"
+              placeholder="家族内人物基本关系、隐秘细节、势力派系等（支持 Markdown）"
+            />
+          </el-form-item>
+        </el-col>
         <el-col :span="12">
           <el-form-item label="族徽图URL">
             <el-input v-model="form.emblem" placeholder="图片链接（可选）" maxlength="500" />
@@ -133,6 +144,7 @@ const form = reactive<NovelFamily.ReqSaveFamily>({
   background: "",
   creed: "",
   territory: "",
+  relationOverview: "",
   emblem: "",
   cover: "",
   sort: 0
@@ -160,6 +172,7 @@ watch(
         background: data.background || "",
         creed: data.creed || "",
         territory: data.territory || "",
+        relationOverview: data.relationOverview || "",
         emblem: data.emblem || "",
         cover: data.cover || "",
         sort: data.sort ?? 0
@@ -176,6 +189,7 @@ watch(
         background: "",
         creed: "",
         territory: "",
+        relationOverview: "",
         emblem: "",
         cover: "",
         sort: 0
