@@ -101,6 +101,7 @@ const downloadTemplate = () => {
       "members[].isHead": "0或1，家主填1",
       "members[].isCore": "0或1，核心角色填1",
       "members[].personality": '性格标签数组，如 ["隐忍","果决"]',
+      "members[].name": "成员全名（必填）；禁止使用‘X氏’格式，必须取具体人名，如：秦晚晴、陈锦书、王芸溪、柳凝妆",
       "relations[].source": "发起端成员姓名（须与 members[].name 一致）",
       "relations[].target": "接收端成员姓名",
       "relations[].relationType":
