@@ -104,7 +104,7 @@ const downloadTemplate = () => {
       "relations[].source": "发起端成员姓名（须与 members[].name 一致）",
       "relations[].target": "接收端成员姓名",
       "relations[].relationType":
-        "FATHER_SON-父子 | MOTHER_SON-母子 | FATHER_DAUGHTER-父女 | MOTHER_DAUGHTER-母女 | GRANDFATHER_GRANDSON-祖孙 | COUPLE-夫妻 | SIBLING-兄弟 | SELF_SIBLING-姐妹 | BROTHER_SISTER-兄妹 | MASTER_DISCIPLE-师徒 | FRIEND-挚友 | ENEMY-仇敌 | RIVAL-竞争 | CLAN_BROTHER-结拜 | SERVANT-主从",
+        "FATHER_SON-父子 | MOTHER_SON-母子 | FATHER_DAUGHTER-父女 | MOTHER_DAUGHTER-母女 | GRANDPARENT-祖孙 | UNCLE_NEPHEW-叔侄 | COUSIN_PATERNAL-堂亲 | COUSIN_MATERNAL-表亲 | SPOUSE-夫妻 | ENGAGED-未婚夫妻 | EX_SPOUSE-前夫/前妻 | LOVER-恋人 | BROTHERS-兄弟 | SISTERS-姐妹 | BROTHER_SISTER-兄妹 | SISTER_BROTHER-姐弟 | MASTER_APPRENTICE-师徒 | FELLOW-同门 | MASTER_SERVANT-主仆 | SOVEREIGN_MINISTER-君臣 | CLOSE_FRIEND-挚友 | BENEFACTOR-恩人 | ALLY-盟友 | ENEMY-敌对 | MARRIAGE_ALLIANCE-联姻 | DEPENDENT-依附 | SWORN_ENEMY-仇敌",
       "relations[].status": "ACTIVE-存续 | BROKEN-破裂（默认ACTIVE）"
     },
     family: {
@@ -124,8 +124,8 @@ const downloadTemplate = () => {
       { name: "云澈", gender: "M", generation: "3", roleType: "PROTAGONIST", isCore: 1, age: 16, personality: ["坚韧", "重情"] }
     ],
     relations: [
-      { source: "云苍", target: "婵幽", relationType: "COUPLE" },
-      { source: "云苍", target: "云澈", relationType: "GRANDFATHER_GRANDSON", description: "隔代亲，暗中传授族中禁术" }
+      { source: "云苍", target: "婵幽", relationType: "SPOUSE" },
+      { source: "云苍", target: "云澈", relationType: "GRANDPARENT", description: "隔代亲，暗中传授族中禁术" }
     ]
   };
   const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json;charset=utf-8" });
