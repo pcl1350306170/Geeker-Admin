@@ -5,7 +5,7 @@
         type="info"
         :closable="false"
         show-icon
-        title="粘贴 JSON 一键创建家族 + 成员 + 关系（同名家族存在时更新家族信息，成员按姓名去重）"
+        title="粘贴 JSON 一键创建家族 + 成员 + 关系。可下载模板直接交给 AI 生成，同名家族存在时会更新信息而非重复创建。"
       />
     </div>
 
@@ -25,7 +25,13 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-upload :show-file-list="false" accept=".json,application/json" :on-change="handleFileChange">
+        <el-button size="small" type="success" plain @click="downloadTemplate">下载 JSON 模板</el-button>
+        <el-upload
+          :show-file-list="false"
+          accept=".json,application/json"
+          :on-change="handleFileChange"
+          style="display: inline-block; margin-left: 8px"
+        >
           <el-button size="small" type="primary" plain>上传 .json 文件</el-button>
         </el-upload>
         <el-button size="small" type="primary" plain style="margin-left: 8px" @click="parseRawText">解析预览</el-button>
@@ -76,6 +82,58 @@ const canSubmit = computed(() => !!preview.value && !!novelId.value && !submitti
 
 const resetPreview = () => {
   preview.value = null;
+};
+
+// 下载 AI 友好的完整模板（含字段说明，直接交给 AI 即可生成合规数据）
+const downloadTemplate = () => {
+  const template = {
+    _说明: "家族完整导入模板，将此文件交给 AI 并说‘按这个格式生成XX家族’即可",
+    _字段说明: {
+      "family.name": "家族名称（必填）",
+      "family.type": "CLAN-世家 | SECT-宗门 | FAMILY-家族 | GUILD-商会 | OTHER-其他",
+      "family.status": "MAIN-主角家族 | MAJOR-大势力 | MINOR-小势力 | EXTINCT-已灭",
+      "family.relationOverview": "家族内人物基本关系、隐秘细节、派系斗争等（纯文本/Markdown）",
+      "members[].gender": "M-男 | F-女 | 未知",
+      "members[].generation": "纯数字字符串，1=第一代始祖，2=第二代...",
+      "members[].generationName": "字辈称谓（如‘玄字辈’，可选）",
+      "members[].roleType": "PROTAGONIST-主角 | MAJOR_SUPPORT-重要配角 | SUPPORT-配角 | EXTRA-龙套",
+      "members[].isHead": "0或1，家主填1",
+      "members[].isCore": "0或1，核心角色填1",
+      "members[].personality": '性格标签数组，如 ["隐忍","果决"]',
+      "relations[].source": "发起端成员姓名（须与 members[].name 一致）",
+      "relations[].target": "接收端成员姓名",
+      "relations[].relationType":
+        "FATHER_SON-父子 | MOTHER_SON-母子 | FATHER_DAUGHTER-父女 | MOTHER_DAUGHTER-母女 | GRANDFATHER_GRANDSON-祖孙 | COUPLE-夫妻 | SIBLING-兄弟 | SELF_SIBLING-姐妹 | BROTHER_SISTER-兄妹 | MASTER_DISCIPLE-师徒 | FRIEND-挚友 | ENEMY-仇敌 | RIVAL-竞争 | CLAN_BROTHER-结拜 | SERVANT-主从",
+      "relations[].status": "ACTIVE-存续 | BROKEN-破裂（默认ACTIVE）"
+    },
+    family: {
+      name: "示例·琅琊云氏",
+      alias: "云家",
+      type: "CLAN",
+      status: "MAJOR",
+      introduction: "青州四大世家之首，以炼器闻名",
+      background: "始祖云苍天降奇遇，得娲皇残片，创族于琅琊山……",
+      creed: "器以载道，心正则炉纯",
+      territory: "青州琅琊郡",
+      relationOverview: "云苍与婵幽恩爱，第三代云澈身世成谜……"
+    },
+    members: [
+      { name: "云苍", gender: "M", generation: "1", title: "家主", roleType: "MAJOR_SUPPORT", isHead: 1, isCore: 1 },
+      { name: "婵幽", gender: "F", generation: "1", title: "主母", roleType: "SUPPORT", generationName: "婵字辈" },
+      { name: "云澈", gender: "M", generation: "3", roleType: "PROTAGONIST", isCore: 1, age: 16, personality: ["坚韧", "重情"] }
+    ],
+    relations: [
+      { source: "云苍", target: "婵幽", relationType: "COUPLE" },
+      { source: "云苍", target: "云澈", relationType: "GRANDFATHER_GRANDSON", description: "隔代亲，暗中传授族中禁术" }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "家族导入模板.json";
+  link.click();
+  URL.revokeObjectURL(url);
 };
 
 const parseRawText = () => {
