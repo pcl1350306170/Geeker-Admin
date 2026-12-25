@@ -400,17 +400,33 @@ const handleScopeChange = () => {
 
 const relationLabel = (type: string) => getDictLabel(relationTypeDict.value, type) || type;
 
-// 一键复制当前家族内所有成员关系
+// 一键复制当前家族内所有成员关系（按辈分分组）
 const handleCopyAllRelations = async () => {
   const nameMap = new Map(nodes.value.map(n => [n.id, n.name]));
-  const lines = edges.value.map(e => {
+  const genMap = new Map(nodes.value.map(n => [n.id, n.generation]));
+  const groups = new Map<number, string[]>();
+  edges.value.forEach(e => {
     const src = nameMap.get(e.source) || e.source;
     const tgt = nameMap.get(e.target) || e.target;
-    return `${src}-${tgt} ${relationLabel(e.relationType)}`;
+    const rel = relationLabel(e.relationType);
+    const g = parseInt((genMap.get(e.source) || "").replace(/[^\d]/g, ""), 10);
+    const gen = Number.isNaN(g) ? 999 : g;
+    if (!groups.has(gen)) groups.set(gen, []);
+    groups.get(gen)!.push(`${src}-${tgt} ${rel}`);
   });
+  const lines: string[] = [];
+  [...groups.keys()]
+    .sort((a, b) => a - b)
+    .forEach(gen => {
+      const label = gen === 999 ? "未知辈分" : `第${gen}代`;
+      lines.push(`【${label}】`);
+      lines.push(...groups.get(gen)!);
+      lines.push("");
+    });
+  while (lines.length && lines[lines.length - 1] === "") lines.pop();
   try {
     await navigator.clipboard.writeText(lines.join("\n"));
-    ElMessage.success(`已复制 ${lines.length} 条关系`);
+    ElMessage.success(`已复制 ${edges.value.length} 条关系`);
   } catch {
     ElMessage.error("复制失败");
   }
