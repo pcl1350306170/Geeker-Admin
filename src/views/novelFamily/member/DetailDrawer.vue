@@ -78,7 +78,19 @@
         <el-tab-pane label="关系" name="relations">
           <div class="tab-toolbar">
             <span class="tab-toolbar__hint">共 {{ relationList.length }} 条关系</span>
-            <el-button type="primary" plain :icon="Plus" @click="openRelationCreate">添加关系</el-button>
+            <div>
+              <el-button
+                type="primary"
+                plain
+                size="small"
+                :icon="CopyDocument"
+                :disabled="!relationList.length"
+                @click="handleCopyRelations"
+              >
+                复制关系
+              </el-button>
+              <el-button type="primary" plain :icon="Plus" @click="openRelationCreate">添加关系</el-button>
+            </div>
           </div>
           <el-table v-loading="relationLoading" :data="relationList" stripe size="small">
             <el-table-column label="关系" min-width="220">
@@ -211,6 +223,21 @@ const loadRelations = async () => {
 
 const openRelationCreate = () => {
   relationCreateVisible.value = true;
+};
+
+// 一键复制当前成员的所有关系
+const handleCopyRelations = async () => {
+  const lines = relationList.value.map(r => {
+    const typeLabel = getDictLabel(relationTypeDict.value, r.relationType) || r.relationType;
+    const status = r.status === "BROKEN" ? "（已破裂）" : "";
+    return `${r.sourceName} —${typeLabel}— ${r.targetName}${status}`;
+  });
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    ElMessage.success("关系已复制");
+  } catch {
+    ElMessage.error("复制失败");
+  }
 };
 
 const handleRelationDelete = (row: NovelRelation.ResRelation) => {

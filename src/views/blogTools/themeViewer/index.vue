@@ -477,6 +477,15 @@ async function deactivateOtherPrefixes(exceptKey: string) {
     }
   }
 }
+/** 按 dataKey 回查前缀记录 id（兼容 /save 未返回 id 的情况） */
+async function findPrefixIdByKey(key: string): Promise<number | null> {
+  try {
+    const list = await getGeneralDataByType(PREFIX_TYPE);
+    return list.find(d => d.dataKey === key)?.id ?? null;
+  } catch {
+    return null;
+  }
+}
 async function savePrefix() {
   await prefixFormRef.value?.validate();
   prefixDialog.saving = true;
@@ -486,20 +495,27 @@ async function savePrefix() {
     if (prefixDialog.active) await deactivateOtherPrefixes(name);
     const json = buildPrefixJson(content, prefixDialog.active, prefixDialog.copyCount, prefixDialog.lastCopyTime);
     if (prefixDialog.mode === "add") {
-      const id = await saveGeneralData({ dataType: PREFIX_TYPE, dataKey: name, dataContent: json });
+      let id: number | null = await saveGeneralData({ dataType: PREFIX_TYPE, dataKey: name, dataContent: json });
+      if (!id) id = await findPrefixIdByKey(name);
       prefixes.value.push({ id, dataKey: name, content, active: prefixDialog.active, copyCount: 0, lastCopyTime: null });
     } else {
       const target = prefixDialog.id
         ? prefixes.value.find(p => p.id === prefixDialog.id)
         : prefixes.value.find(p => p.dataKey === prefixDialog.oldKey);
-      if (target && target.id) {
-        await updateGeneralData(target.id, { dataKey: name, dataContent: json });
-        target.dataKey = name;
-        target.content = content;
-        target.active = prefixDialog.active;
+      // 行内 id 缺失时先回查真实 id，避免误走 /save 触发 dataKey 重名报错
+      let id = target?.id ?? null;
+      if (!id) id = await findPrefixIdByKey(prefixDialog.oldKey);
+      if (id) {
+        await updateGeneralData(id, { dataKey: name, dataContent: json });
+        if (target) {
+          target.id = id;
+          target.dataKey = name;
+          target.content = content;
+          target.active = prefixDialog.active;
+        }
       } else {
-        const id = await saveGeneralData({ dataType: PREFIX_TYPE, dataKey: name, dataContent: json });
-        prefixes.value.push({ id, dataKey: name, content, active: prefixDialog.active, copyCount: 0, lastCopyTime: null });
+        const newId = await saveGeneralData({ dataType: PREFIX_TYPE, dataKey: name, dataContent: json });
+        prefixes.value.push({ id: newId, dataKey: name, content, active: prefixDialog.active, copyCount: 0, lastCopyTime: null });
       }
     }
     ElMessage.success("保存成功");
